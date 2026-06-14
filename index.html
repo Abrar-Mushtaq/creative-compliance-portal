@@ -1,392 +1,944 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CAN-VAL-CHECK v3.2 — Canadian Values Diagnostic Portal</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font-sans)}
-.portal{width:100%;min-height:600px;background:var(--color-background-primary);color:var(--color-text-primary)}
-.tab-bar{display:flex;gap:0;border-bottom:2px solid #b91c1c;overflow-x:auto;flex-wrap:nowrap}
-.tab-btn{padding:10px 14px;font-size:12px;font-weight:500;background:transparent;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;color:var(--color-text-secondary);letter-spacing:0.03em;text-transform:uppercase}
-.tab-btn.active{background:#b91c1c;color:#fff;border-bottom-color:#b91c1c}
-.tab-btn:hover:not(.active){background:var(--color-background-secondary)}
-.section{padding:1.5rem 1.25rem;display:none}
-.section.active{display:block}
-.gov-header{background:#b91c1c;color:#fff;padding:1rem 1.25rem;display:flex;align-items:center;gap:12px}
-.maple{font-size:28px;line-height:1}
-.gov-title{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9}
-.gov-subtitle{font-size:9px;opacity:0.7;letter-spacing:0.05em}
-.warn-box{border:2px solid #b91c1c;background:#fcebeb;border-radius:6px;padding:1rem;margin-bottom:1.5rem}
-.warn-box p{font-size:13px;color:#791f1f;line-height:1.6}
-.warn-label{font-size:10px;font-weight:500;letter-spacing:0.1em;color:#a32d2d;margin-bottom:4px}
-.h1{font-size:20px;font-weight:500;margin-bottom:6px;color:var(--color-text-primary)}
-.h2{font-size:16px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
-.h3{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--color-text-primary)}
-.muted{font-size:12px;color:var(--color-text-secondary);margin-bottom:1.5rem;line-height:1.6}
-.start-btn{background:#b91c1c;color:#fff;border:none;padding:14px 32px;font-size:14px;font-weight:500;border-radius:4px;cursor:pointer;letter-spacing:0.05em;text-transform:uppercase;margin-top:0.5rem}
-.start-btn:hover{background:#991919}
-.version-badge{display:inline-block;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);padding:3px 10px;font-size:11px;color:var(--color-text-secondary);border-radius:4px;margin-bottom:1rem;font-family:var(--font-mono)}
-.status-box{background:var(--color-background-secondary);border:1px solid var(--color-border-secondary);border-radius:6px;padding:1rem;margin-top:1rem;min-height:80px}
-.status-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px}
-.status-text{font-size:13px;line-height:1.6;color:var(--color-text-primary);font-family:var(--font-mono)}
-.slider-row{margin-bottom:1.25rem}
-.slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.slider-name{font-size:13px;font-weight:500}
-.slider-val{font-size:11px;font-family:var(--font-mono);background:var(--color-background-secondary);padding:2px 8px;border-radius:4px;color:var(--color-text-secondary)}
-.slider-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--color-text-secondary);margin-top:3px}
-input[type=range]{width:100%;accent-color:#b91c1c}
-.tooltip-btn{font-size:11px;background:transparent;border:0.5px solid var(--color-border-secondary);padding:2px 8px;border-radius:4px;cursor:pointer;color:var(--color-text-secondary)}
-.tooltip-btn:hover{background:var(--color-background-secondary)}
-.tooltip-card{display:none;background:#fcebeb;border:1px solid #f09595;border-radius:6px;padding:0.75rem;margin-top:6px;font-size:12px;color:#791f1f;line-height:1.6}
-.tooltip-card.open{display:block}
-.profile-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:1rem;margin-bottom:1rem}
-.profile-row{display:flex;gap:8px;margin-bottom:4px;font-size:13px}
-.profile-key{color:var(--color-text-secondary);min-width:140px;font-family:var(--font-mono);font-size:12px}
-.project-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
-.proj-btn{padding:8px 14px;background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:4px;cursor:pointer;font-size:12px;font-weight:500;color:var(--color-text-primary)}
-.proj-btn:hover{background:var(--color-background-secondary)}
-.result-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:1rem;margin-bottom:1rem;min-height:60px;font-size:13px;line-height:1.7;color:var(--color-text-primary);display:none}
-.result-card.open{display:block}
-.progress-bar-wrap{height:10px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;margin:8px 0}
-.progress-bar{height:100%;width:0%;background:#b91c1c;transition:width 0.08s linear}
-.terminal-box{background:#1a1a1a;border-radius:8px;padding:1.25rem;color:#e0e0e0;font-family:var(--font-mono);font-size:12px;min-height:120px;line-height:1.8}
-.term-green{color:#4ade80}
-.term-red{color:#f87171}
-.term-yellow{color:#fbbf24}
-.term-dim{color:#666}
-.big-verdict-btn{background:transparent;border:2px solid #b91c1c;color:#b91c1c;padding:16px 32px;font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;border-radius:4px;cursor:pointer;width:100%;margin-bottom:1rem}
-.big-verdict-btn:hover{background:#b91c1c;color:#fff}
-.verdict-block{display:none;background:var(--color-background-secondary);border-left:4px solid #b91c1c;border-radius:0 6px 6px 0;padding:1.25rem;font-size:13px;line-height:1.8;color:var(--color-text-primary)}
-.verdict-block.open{display:block}
-.verdict-title{font-size:15px;font-weight:500;color:#b91c1c;margin-bottom:0.75rem;font-family:var(--font-mono);letter-spacing:0.04em}
-.ref-block{background:var(--color-background-secondary);border-radius:6px;padding:1rem;margin-bottom:0.75rem;font-size:12px;line-height:1.7;color:var(--color-text-secondary);font-family:var(--font-serif)}
-.conclusion{border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:1rem;font-size:13px;line-height:1.8;color:var(--color-text-primary);margin-top:1rem}
-.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
-.score-card{background:var(--color-background-secondary);border-radius:6px;padding:0.75rem;text-align:center}
-.score-num{font-size:22px;font-weight:500;color:#b91c1c;font-family:var(--font-mono)}
-.score-lbl{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
-.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.25rem 0}
-.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:10;align-items:center;justify-content:center;border-radius:8px}
-.modal-overlay.open{display:flex}
-.modal-inner{background:var(--color-background-primary);border-radius:8px;padding:1.25rem;max-width:420px;width:90%;border:0.5px solid var(--color-border-secondary)}
-.close-btn{float:right;background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--color-text-secondary)}
-.compliance-bar-wrap{margin-top:0.5rem;margin-bottom:1rem}
-.comp-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
-.comp-fill{height:8px;background:#b91c1c;border-radius:4px;transition:width 0.3s}
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── ROOT PALETTE (hardcoded, no CSS vars) ── */
+/* bg:      #121214  |  card:    #1a1a1e  |  accent: #dc2626
+   text:    #f4f4f5  |  muted:   #a1a1aa  |  border: #2d2d34
+   danger-bg:#271414 |  danger-b:#7f1d1d  |  danger-t:#fca5a5
+   mono:    'Courier New', monospace                          */
+
+body {
+  background: #121214;
+  color: #f4f4f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+/* ── MAIN WRAPPER ── */
+.app-wrapper {
+  max-width: 1100px;
+  margin: 0 auto 4rem;
+  background: #1a1a1e;
+  border: 1px solid #2d2d34;
+  border-radius: 10px;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.7);
+  overflow: hidden;
+}
+
+/* ── GOVERNMENT HEADER ── */
+.gov-header {
+  background: #b91c1c;
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gov-header .maple {
+  font-size: 32px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.gov-header .titles { flex: 1; }
+.gov-header .gov-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.gov-header .gov-subtitle {
+  font-size: 10px;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+.gov-header .uptime {
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: rgba(255,255,255,0.6);
+  white-space: nowrap;
+}
+
+/* ── TAB BAR ── */
+.tab-bar {
+  display: flex;
+  background: #121214;
+  border-bottom: 2px solid #2d2d34;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.tab-btn {
+  padding: 13px 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #a1a1aa;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+.tab-btn:hover:not(.active) {
+  color: #f4f4f5;
+  background: rgba(255,255,255,0.04);
+}
+.tab-btn.active {
+  color: #dc2626;
+  border-bottom-color: #dc2626;
+  background: rgba(220,38,38,0.07);
+}
+
+/* ── SECTIONS ── */
+.section {
+  display: none;
+  padding: 2.5rem;
+}
+.section.active { display: block; }
+
+/* ── TYPOGRAPHY ── */
+.h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #f4f4f5;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+.h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #f4f4f5;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+.h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f4f4f5;
+  margin-bottom: 0.5rem;
+}
+.muted {
+  font-size: 13px;
+  color: #a1a1aa;
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+}
+
+/* ── VERSION BADGE ── */
+.version-badge {
+  display: inline-block;
+  background: #121214;
+  border: 1px solid #2d2d34;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: #a1a1aa;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+/* ── WARNING BOX ── */
+.warn-box {
+  background: #271414;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+}
+.warn-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dc2626;
+  margin-bottom: 6px;
+}
+.warn-box p {
+  font-size: 13px;
+  color: #fca5a5;
+  line-height: 1.7;
+}
+
+/* ── SCORE GRID ── */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.score-card {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+.score-num {
+  font-size: 26px;
+  font-weight: 700;
+  color: #dc2626;
+  font-family: 'Courier New', monospace;
+  line-height: 1.1;
+}
+.score-lbl {
+  font-size: 10px;
+  color: #a1a1aa;
+  margin-top: 5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── BUTTONS ── */
+.start-btn {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 14px 36px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.1s;
+  margin-top: 0.5rem;
+}
+.start-btn:hover { background: #ef4444; }
+.start-btn:active { transform: scale(0.98); }
+
+/* ── SLIDERS ── */
+.slider-row {
+  margin-bottom: 1.75rem;
+}
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.slider-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f4f5;
+  flex: 1;
+}
+.slider-val {
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  background: #121214;
+  border: 1px solid #2d2d34;
+  padding: 2px 10px;
+  border-radius: 4px;
+  color: #dc2626;
+  min-width: 36px;
+  text-align: center;
+}
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #a1a1aa;
+  margin-top: 5px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: #dc2626;
+  height: 4px;
+  cursor: pointer;
+}
+
+/* ── TOOLTIP BUTTON ── */
+.tooltip-btn {
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid #2d2d34;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #a1a1aa;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+}
+.tooltip-btn:hover { background: #2d2d34; color: #f4f4f5; }
+
+/* ── TOOLTIP CARD ── */
+.tooltip-card {
+  display: none;
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a1a1aa;
+  line-height: 1.7;
+}
+.tooltip-card strong { color: #f4f4f5; }
+.tooltip-card.open { display: block; }
+
+/* ── STATUS BOX ── */
+.status-box {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-top: 1.5rem;
+  min-height: 90px;
+}
+.status-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  margin-bottom: 8px;
+  font-family: 'Courier New', monospace;
+}
+.status-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #f4f4f5;
+  font-family: 'Courier New', monospace;
+}
+
+/* ── COMPLIANCE BAR ── */
+.compliance-bar-wrap { margin-top: 1.5rem; }
+.comp-label {
+  font-size: 11px;
+  color: #a1a1aa;
+  margin-bottom: 6px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.comp-track {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 6px;
+  height: 10px;
+  overflow: hidden;
+}
+.comp-fill {
+  height: 100%;
+  background: #dc2626;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+.comp-pct {
+  text-align: right;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: #dc2626;
+  margin-top: 4px;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: #2d2d34;
+  margin: 1.5rem 0;
+}
+
+/* ── PROFILE CARD ── */
+.profile-card {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.profile-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  align-items: baseline;
+}
+.profile-key {
+  color: #a1a1aa;
+  min-width: 160px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.profile-val { color: #f4f4f5; }
+.profile-val.alert { color: #dc2626; font-weight: 600; }
+
+/* ── PROJECT BUTTONS ── */
+.project-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.proj-btn {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid #2d2d34;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f4f4f5;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  font-family: inherit;
+}
+.proj-btn:hover {
+  background: rgba(220,38,38,0.12);
+  border-color: #dc2626;
+  color: #fca5a5;
+}
+
+/* ── RESULT CARDS ── */
+.result-card {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #f4f4f5;
+  display: none;
+}
+.result-card.open { display: block; }
+.result-card .module-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dc2626;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 12px;
+  display: block;
+}
+.result-card strong { color: #f4f4f5; font-weight: 600; }
+.result-card em { color: #a1a1aa; font-style: italic; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar-wrap {
+  background: #2d2d34;
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #dc2626;
+  border-radius: 4px;
+  transition: width 0.08s linear;
+}
+
+/* ── TERMINAL ── */
+.terminal-box {
+  background: #0d0d0f;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.5rem;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  min-height: 130px;
+  line-height: 1.9;
+  color: #a1a1aa;
+}
+.term-green { color: #4ade80; }
+.term-red { color: #f87171; }
+.term-yellow { color: #fbbf24; }
+.term-dim { color: #52525b; }
+
+/* ── VERDICT BUTTON ── */
+.big-verdict-btn {
+  background: transparent;
+  border: 2px solid #dc2626;
+  color: #dc2626;
+  padding: 16px 32px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  margin: 1.25rem 0;
+  transition: background 0.18s, color 0.18s;
+  font-family: inherit;
+}
+.big-verdict-btn:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* ── VERDICT BLOCK ── */
+.verdict-block {
+  display: none;
+  background: #121214;
+  border-left: 4px solid #dc2626;
+  border-radius: 0 8px 8px 0;
+  padding: 1.5rem;
+  font-size: 13px;
+  line-height: 1.85;
+  color: #f4f4f5;
+}
+.verdict-block.open { display: block; }
+.verdict-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #dc2626;
+  margin-bottom: 1rem;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.verdict-block strong { color: #f4f4f5; font-weight: 600; }
+.verdict-block em { color: #a1a1aa; }
+.verdict-block .meta {
+  font-size: 10px;
+  color: #52525b;
+  font-family: 'Courier New', monospace;
+  margin-top: 1rem;
+}
+
+/* ── REFERENCE BLOCKS ── */
+.ref-block {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #a1a1aa;
+  font-style: normal;
+}
+.ref-block em { color: #f4f4f5; }
+.ref-block a { color: #dc2626; text-underline-offset: 3px; }
+
+/* ── CONCLUSION BLOCK ── */
+.conclusion {
+  background: #121214;
+  border: 1px solid #2d2d34;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+.conclusion p {
+  font-size: 13px;
+  line-height: 1.85;
+  color: #f4f4f5;
+  margin-bottom: 1rem;
+}
+.conclusion p:last-of-type { margin-bottom: 0; }
+.doc-meta {
+  font-size: 10px;
+  color: #52525b;
+  font-family: 'Courier New', monospace;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #2d2d34;
+}
 </style>
+</head>
+<body>
 
-<div class="portal" style="position:relative">
-<h2 class="sr-only">CAN-VAL-CHECK v3.2: Canadian Values Diagnostic Portal for Creative Workers — an interactive satirical academic tool covering the Canadian Multiculturalism Act, Broadcasting Act, and artistic responsibility.</h2>
+<div class="app-wrapper">
 
-<div class="gov-header">
-  <div class="maple">🍁</div>
-  <div>
-    <div class="gov-title">Government of Canada — Ministry of Creative Compliance</div>
-    <div class="gov-subtitle">OFFICIAL BUREAUCRATIC PORTAL — AUTHORIZED USE ONLY</div>
+  <!-- ── GOVERNMENT HEADER ── -->
+  <div class="gov-header">
+    <div class="maple">🍁</div>
+    <div class="titles">
+      <div class="gov-title">Government of Canada — Ministry of Creative Compliance</div>
+      <div class="gov-subtitle">OFFICIAL BUREAUCRATIC PORTAL — AUTHORIZED USE ONLY</div>
+    </div>
+    <div class="uptime">SYS_UPTIME: 99.3%</div>
   </div>
-  <div style="margin-left:auto;font-size:10px;opacity:0.7;font-family:var(--font-mono)">SYS_UPTIME: 99.3%</div>
-</div>
 
-<div class="tab-bar" id="tabBar">
-  <button class="tab-btn active" onclick="showTab('home')">Home / Portal</button>
-  <button class="tab-btn" onclick="showTab('slider')">Value Slider Matrix</button>
-  <button class="tab-btn" onclick="showTab('eval')">Project Evaluator</button>
-  <button class="tab-btn" onclick="showTab('verdict')">Verdict Machine</button>
-  <button class="tab-btn" onclick="showTab('refs')">Academic Refs</button>
-</div>
-
-<div id="tab-home" class="section active">
-  <div class="version-badge">CAN-VAL-CHECK v3.2 // BUILD 2026.06.13</div>
-  <div class="h1">Canadian Values Diagnostic Portal for Creative Workers</div>
-  <p class="muted">A fully authorized, entirely necessary compliance system for digital artists, level designers, and other suspicious creative types operating within Canadian jurisdictional space.</p>
-  <div class="warn-box">
-    <div class="warn-label">⚠ REGULATORY NOTICE — Section 4.2 of the Vibe Check Act</div>
-    <p>Under Section 4.2 of the <em>Vibe Check Act</em>, all Canadian level designers and digital artists must calibrate their creative intent before proceeding with artistic output. Failure to comply may result in your work being classified as "culturally ambiguous," which is fine, but you will receive a strongly worded letter.</p>
+  <!-- ── TAB BAR ── -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active"  onclick="showTab('home')">Home / Portal</button>
+    <button class="tab-btn"         onclick="showTab('slider')">Value Slider Matrix</button>
+    <button class="tab-btn"         onclick="showTab('eval')">Project Evaluator</button>
+    <button class="tab-btn"         onclick="showTab('verdict')">Verdict Machine</button>
+    <button class="tab-btn"         onclick="showTab('refs')">Academic Refs</button>
   </div>
-  <div class="score-grid">
-    <div class="score-card"><div class="score-num" id="overallScore">72%</div><div class="score-lbl">Compliance Index</div></div>
-    <div class="score-card"><div class="score-num">3/3</div><div class="score-lbl">Acts Consulted</div></div>
-    <div class="score-card"><div class="score-num" id="apologyScore">NOMINAL</div><div class="score-lbl">Apology Status</div></div>
-  </div>
-  <p class="muted" style="font-size:12px">This portal diagnoses your creative work across three compliance dimensions derived from the <em>Canadian Multiculturalism Act (1988)</em> and the <em>Broadcasting Act (1991)</em>. Results are legally non-binding but culturally significant.</p>
-  <button class="start-btn" onclick="showTab('slider')">▶ START DIAGNOSTIC</button>
-</div>
 
-<div id="tab-slider" class="section">
-  <div class="h2">The Canadian Value Slider Matrix</div>
-  <p class="muted">Adjust the parameters below to calibrate your creative output against official Canadian legislative frameworks. The system will respond in real time.</p>
+  <!-- ══════════════════════════════════════
+       TAB 1 — HOME / LANDING
+  ══════════════════════════════════════ -->
+  <div id="tab-home" class="section active">
+    <div class="version-badge">CAN-VAL-CHECK v3.2 // BUILD 2026.06.13</div>
+    <div class="h1">Canadian Values Diagnostic Portal<br>for Creative Workers</div>
+    <p class="muted">A fully authorized, entirely necessary compliance system for digital artists, level designers, and other suspicious creative types operating within Canadian jurisdictional space.</p>
 
-  <div class="slider-row">
-    <div class="slider-label">
-      <div class="slider-name">Multiculturalism Act (1988) Compliance</div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <span class="slider-val" id="s1val">50</span>
-        <button class="tooltip-btn" onclick="toggleTip('tip1')">ⓘ Act Info</button>
+    <div class="warn-box">
+      <div class="warn-label">⚠ Regulatory Notice — Section 4.2 of the Vibe Check Act</div>
+      <p>Under Section 4.2 of the <em>Vibe Check Act</em>, all Canadian level designers and digital artists must calibrate their creative intent before proceeding with artistic output. Failure to comply may result in your work being classified as "culturally ambiguous," which is fine, but you will receive a strongly worded letter.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-num" id="overallScore">72%</div>
+        <div class="score-lbl">Compliance Index</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num">3/3</div>
+        <div class="score-lbl">Acts Consulted</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num" id="apologyScore">NOMINAL</div>
+        <div class="score-lbl">Apology Status</div>
       </div>
     </div>
-    <input type="range" min="0" max="100" step="1" value="50" id="s1" oninput="updateSliders()">
-    <div class="slider-ends"><span>Monolithic / Boring</span><span>Absolute Cultural Mosaic</span></div>
-    <div class="tooltip-card" id="tip1">
-      <strong>Canadian Multiculturalism Act, R.S.C. 1985, c. 24 (4th Supp.)</strong><br>
-      Enacted in 1988, this Act recognizes Canada's multicultural heritage and commits the federal government to preserving and enhancing it. It mandates that all federal institutions be sensitive to cultural diversity and promote the full and equitable participation of individuals from all origins. For artists, this means your work exists within a policy ecosystem that formally affirms cultural plurality as a national value — not a side effect.
-    </div>
+
+    <p class="muted" style="font-size:12px;">This portal diagnoses your creative work across three compliance dimensions derived from the <em>Canadian Multiculturalism Act (1988)</em> and the <em>Broadcasting Act (1991)</em>. Results are legally non-binding but culturally significant.</p>
+    <button class="start-btn" onclick="showTab('slider')">▶ Start Diagnostic</button>
   </div>
 
-  <div class="slider-row">
-    <div class="slider-label">
-      <div class="slider-name">Broadcasting Act (1991) Synergy Level</div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <span class="slider-val" id="s2val">50</span>
-        <button class="tooltip-btn" onclick="toggleTip('tip2')">ⓘ Act Info</button>
+  <!-- ══════════════════════════════════════
+       TAB 2 — VALUE SLIDER MATRIX
+  ══════════════════════════════════════ -->
+  <div id="tab-slider" class="section">
+    <div class="h2">The Canadian Value Slider Matrix</div>
+    <p class="muted">Adjust the parameters below to calibrate your creative output against official Canadian legislative frameworks. The system will respond in real time.</p>
+
+    <!-- Slider 1 -->
+    <div class="slider-row">
+      <div class="slider-label">
+        <div class="slider-name">Multiculturalism Act (1988) Compliance</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="slider-val" id="s1val">50</span>
+          <button class="tooltip-btn" onclick="toggleTip('tip1')">ⓘ Act Info</button>
+        </div>
+      </div>
+      <input type="range" min="0" max="100" step="1" value="50" id="s1" oninput="updateSliders()">
+      <div class="slider-ends">
+        <span>Monolithic / Boring</span>
+        <span>Absolute Cultural Mosaic</span>
+      </div>
+      <div class="tooltip-card" id="tip1">
+        <strong>Canadian Multiculturalism Act, R.S.C. 1985, c. 24 (4th Supp.)</strong><br>
+        Enacted in 1988, this Act recognizes Canada's multicultural heritage and commits the federal government to preserving and enhancing it. It mandates that all federal institutions be sensitive to cultural diversity and promote the full and equitable participation of individuals from all origins. For artists, this means your work exists within a policy ecosystem that formally affirms cultural plurality as a national value — not a side effect.
       </div>
     </div>
-    <input type="range" min="0" max="100" step="1" value="50" id="s2" oninput="updateSliders()">
-    <div class="slider-ends"><span>0% Duality</span><span>Maximum Strategic Inclusivity</span></div>
-    <div class="tooltip-card" id="tip2">
-      <strong>Broadcasting Act, S.C. 1991, c. 11</strong><br>
-      The Broadcasting Act establishes that the Canadian broadcasting system is a public service essential to maintaining Canadian identity and sovereignty. Section 3(1)(d)(iii) explicitly states that the system should "serve the needs and interests… of Canadian men, women and children, including equal rights, the linguistic duality and the multicultural and multiracial nature of Canadian society." Digital art and game design increasingly fall within the cultural production this Act seeks to protect and promote.
-    </div>
-  </div>
 
-  <div class="slider-row">
-    <div class="slider-label">
-      <div class="slider-name">Apology Frequency Index</div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <span class="slider-val" id="s3val">50</span>
-        <button class="tooltip-btn" onclick="toggleTip('tip3')">ⓘ Cultural Note</button>
+    <!-- Slider 2 -->
+    <div class="slider-row">
+      <div class="slider-label">
+        <div class="slider-name">Broadcasting Act (1991) Synergy Level</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="slider-val" id="s2val">50</span>
+          <button class="tooltip-btn" onclick="toggleTip('tip2')">ⓘ Act Info</button>
+        </div>
+      </div>
+      <input type="range" min="0" max="100" step="1" value="50" id="s2" oninput="updateSliders()">
+      <div class="slider-ends">
+        <span>0% Duality</span>
+        <span>Maximum Strategic Inclusivity</span>
+      </div>
+      <div class="tooltip-card" id="tip2">
+        <strong>Broadcasting Act, S.C. 1991, c. 11</strong><br>
+        The Broadcasting Act establishes that the Canadian broadcasting system is a public service essential to maintaining Canadian identity and sovereignty. Section 3(1)(d)(iii) explicitly states that the system should "serve the needs and interests… of Canadian men, women and children, including equal rights, the linguistic duality and the multicultural and multiracial nature of Canadian society." Digital art and game design increasingly fall within the cultural production this Act seeks to protect and promote.
       </div>
     </div>
-    <input type="range" min="0" max="100" step="1" value="50" id="s3" oninput="updateSliders()">
-    <div class="slider-ends"><span>Aggressive (American)</span><span>Sovereign Politeness</span></div>
-    <div class="tooltip-card" id="tip3">
-      <strong>Cultural Contextualization Note</strong><br>
-      While not legally codified, the Canadian cultural emphasis on polite dialogue and collaborative discourse is reflected in policy language throughout federal arts legislation. The Canada Council for the Arts' mandate explicitly includes supporting "the arts that reflect Canadian values," which scholars like Zoë Druick (2007) have connected to a distinctive national disposition toward inclusive, non-confrontational public discourse. This slider has no legal effect but is deeply felt.
+
+    <!-- Slider 3 -->
+    <div class="slider-row">
+      <div class="slider-label">
+        <div class="slider-name">Apology Frequency Index</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="slider-val" id="s3val">50</span>
+          <button class="tooltip-btn" onclick="toggleTip('tip3')">ⓘ Cultural Note</button>
+        </div>
+      </div>
+      <input type="range" min="0" max="100" step="1" value="50" id="s3" oninput="updateSliders()">
+      <div class="slider-ends">
+        <span>Aggressive (American)</span>
+        <span>Sovereign Politeness</span>
+      </div>
+      <div class="tooltip-card" id="tip3">
+        <strong>Cultural Contextualization Note</strong><br>
+        While not legally codified, the Canadian cultural emphasis on polite dialogue and collaborative discourse is reflected in policy language throughout federal arts legislation. The Canada Council for the Arts' mandate explicitly includes supporting "the arts that reflect Canadian values," which scholars like Zoë Druick (2007) have connected to a distinctive national disposition toward inclusive, non-confrontational public discourse. This slider has no legal effect but is deeply felt.
+      </div>
+    </div>
+
+    <!-- Status Output -->
+    <div class="status-box">
+      <div class="status-label">// System Status — Live Diagnostic Output</div>
+      <div class="status-text" id="statusText">Awaiting slider input. Please calibrate your cultural parameters to proceed. System is patient. System has been patient for 38 years.</div>
+    </div>
+
+    <!-- Compliance Bar -->
+    <div class="compliance-bar-wrap">
+      <div class="comp-label">Overall Compliance Index</div>
+      <div class="comp-track">
+        <div class="comp-fill" id="compFill" style="width:50%"></div>
+      </div>
+      <div class="comp-pct" id="compPct">50%</div>
     </div>
   </div>
 
-  <div class="status-box">
-    <div class="status-label">// SYSTEM STATUS — LIVE DIAGNOSTIC OUTPUT</div>
-    <div class="status-text" id="statusText">Awaiting slider input. Please calibrate your cultural parameters to proceed. System is patient. System has been patient for 38 years.</div>
-  </div>
+  <!-- ══════════════════════════════════════
+       TAB 3 — PROJECT EVALUATOR
+  ══════════════════════════════════════ -->
+  <div id="tab-eval" class="section">
+    <div class="h2">The Project Evaluator</div>
+    <p class="muted">Stress-test your artistic vision against the compliance framework. Creator profile auto-populated from government records.</p>
 
-  <div class="compliance-bar-wrap" style="margin-top:1rem">
-    <div class="comp-label">Overall Compliance Index</div>
-    <div style="background:var(--color-background-secondary);border-radius:4px;height:8px;overflow:hidden">
-      <div class="comp-fill" id="compFill" style="width:50%"></div>
+    <div class="profile-card">
+      <div class="h3" style="margin-bottom:10px;">Operator Profile — On File</div>
+      <div class="divider" style="margin:10px 0;"></div>
+      <div class="profile-row"><span class="profile-key">OPERATOR_NAME:</span><span class="profile-val">Abrar Mushtaq</span></div>
+      <div class="profile-row"><span class="profile-key">SPECIALIZATION:</span><span class="profile-val">3D Environmental Storytelling &amp; Technical Development</span></div>
+      <div class="profile-row"><span class="profile-key">COMPLIANCE_TIER:</span><span class="profile-val alert">CREATIVE RISK — ACTIVE MONITORING</span></div>
+      <div class="profile-row"><span class="profile-key">JURISDICTION:</span><span class="profile-val">Canada (confirmed via postal code aesthetic)</span></div>
+      <div class="profile-row"><span class="profile-key">CLEARANCE_LVL:</span><span class="profile-val">ARTISTIC — PROVISIONAL</span></div>
     </div>
-    <div style="text-align:right;font-size:11px;font-family:var(--font-mono);color:var(--color-text-secondary);margin-top:3px" id="compPct">50%</div>
-  </div>
-</div>
 
-<div id="tab-eval" class="section" style="position:relative">
-  <div class="h2">The Project Evaluator</div>
-  <p class="muted">Stress-test your artistic vision against the compliance framework. Creator profile auto-populated from government records.</p>
+    <div class="h3" style="margin-bottom:8px;">Project: TELEGONIA — Run Compliance Checks</div>
+    <p class="muted" style="margin-bottom:1rem;">Select a module below to inspect specific assets against the Canadian Values framework. Results are generated instantly by certified bureaucratic algorithm.</p>
 
-  <div class="profile-card">
-    <div class="h3">Operator Profile — On File</div>
-    <div class="divider" style="margin:8px 0"></div>
-    <div class="profile-row"><span class="profile-key">OPERATOR_NAME:</span><span>Abrar Mushtaq</span></div>
-    <div class="profile-row"><span class="profile-key">SPECIALIZATION:</span><span>3D Environmental Storytelling & Technical Development</span></div>
-    <div class="profile-row"><span class="profile-key">COMPLIANCE_TIER:</span><span style="color:#b91c1c;font-weight:500">CREATIVE RISK — ACTIVE MONITORING</span></div>
-    <div class="profile-row"><span class="profile-key">JURISDICTION:</span><span>Canada (confirmed via postal code aesthetic)</span></div>
-    <div class="profile-row"><span class="profile-key">CLEARANCE_LVL:</span><span>ARTISTIC — PROVISIONAL</span></div>
-  </div>
+    <div class="project-btns">
+      <button class="proj-btn" onclick="showResult('r1')">🏛 Inspect Environmental Storytelling Assets</button>
+      <button class="proj-btn" onclick="runPhysics()">⚙ Run Physics Engine Compliance Test</button>
+      <button class="proj-btn" onclick="showResult('r3')">🌐 Cross-Reference Cultural Hybridity Index</button>
+    </div>
 
-  <div class="h3" style="margin-bottom:8px">Project: TELEGONIA — Run Compliance Checks</div>
-  <p class="muted" style="margin-bottom:0.75rem">Select a module below to inspect specific assets against the Canadian Values framework. Results are generated instantly by certified bureaucratic algorithm.</p>
+    <!-- Result 1 -->
+    <div class="result-card open" id="r1">
+      <span class="module-label">// Module: Environmental Storytelling Assets</span>
+      <strong>Status: COMPLIANT (with annotations)</strong><br><br>
+      Telegonia's level design visualizes ancient Homeric myths through a modern digital lens. The project translates the <em>Telegony</em> — the lost Greek epic concerning Odysseus's son Telegonus — into an interactive 3D environment.<br><br>
+      <strong>Is it Canadian?</strong> Yes. Canada's policy framework, as established under the <em>Multiculturalism Act (1988)</em>, explicitly protects the hybridity of cultural narratives. Engaging with non-Canadian mythologies is not a liability — it is, in fact, the multicultural mandate in action. Your ancient Greek assets are legally welcome here. Please ensure they feel included.
+    </div>
 
-  <div class="project-btns">
-    <button class="proj-btn" onclick="showResult('r1')">🏛 Inspect Environmental Storytelling Assets</button>
-    <button class="proj-btn" onclick="runPhysics()">⚙ Run Physics Engine Compliance Test</button>
-    <button class="proj-btn" onclick="showResult('r3')">🌐 Cross-Reference Cultural Hybridity Index</button>
-  </div>
+    <!-- Result 2 (physics) -->
+    <div class="result-card" id="r2">
+      <span class="module-label">// Module: Physics Engine Compliance Test</span>
+      <span id="physicsStatus">Initializing Unreal Engine asset validator...</span>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="physicsBar"></div></div>
+      <span id="physicsResult" style="display:none;">
+        <strong style="color:#dc2626;">⚠ GLITCH DETECTED</strong><br><br>
+        Assets are clipping through reality. Collision meshes are non-Euclidean. The floor is partially in the ceiling. Two NPCs occupy the same coordinate simultaneously.<br><br>
+        <strong>Ruling:</strong> This represents how Canadian artistic identity <em>refuses to be bound by rigid geographic borders.</em> The clipping is not a bug. The clipping is the message. Physics engine behavior ruled <strong>100% intentional artistic metaphor</strong> under Section 3(1)(f) of the Broadcasting Act, which protects creative expression that reflects "the special place of aboriginal peoples" and other boundary-transcending identities.<br><br>
+        <em>Compliance status: APPROVED. Please do not fix the clipping.</em>
+      </span>
+    </div>
 
-  <div class="result-card open" id="r1">
-    <strong style="color:#b91c1c;font-family:var(--font-mono);font-size:11px">// MODULE: ENVIRONMENTAL STORYTELLING ASSETS</strong><br><br>
-    <strong>Status: COMPLIANT (with annotations)</strong><br><br>
-    Telegonia's level design visualizes ancient Homeric myths through a modern digital lens. The project translates the <em>Telegony</em> — the lost Greek epic concerning Odysseus's son Telegonus — into an interactive 3D environment.<br><br>
-    <strong>Is it Canadian?</strong> Yes. Canada's policy framework, as established under the <em>Multiculturalism Act (1988)</em>, explicitly protects the hybridity of cultural narratives. Engaging with non-Canadian mythologies is not a liability — it is, in fact, the multicultural mandate in action. Your ancient Greek assets are legally welcome here. Please ensure they feel included.
-  </div>
-
-  <div class="result-card" id="r2">
-    <strong style="color:#b91c1c;font-family:var(--font-mono);font-size:11px">// MODULE: PHYSICS ENGINE COMPLIANCE TEST</strong><br><br>
-    <span id="physicsStatus">Initializing Unreal Engine asset validator...</span>
-    <div class="progress-bar-wrap"><div class="progress-bar" id="physicsBar"></div></div>
-    <span id="physicsResult" style="display:none">
-      <strong style="color:#b91c1c">⚠ GLITCH DETECTED</strong><br><br>
-      Assets are clipping through reality. Collision meshes are non-Euclidean. The floor is partially in the ceiling. Two NPCs occupy the same coordinate simultaneously.<br><br>
-      <strong>Ruling:</strong> This represents how Canadian artistic identity <em>refuses to be bound by rigid geographic borders.</em> The clipping is not a bug. The clipping is the message. Physics engine behavior ruled <strong>100% intentional artistic metaphor</strong> under Section 3(1)(f) of the Broadcasting Act, which protects creative expression that reflects "the special place of aboriginal peoples" and other boundary-transcending identities.<br><br>
-      <em>Compliance status: APPROVED. Please do not fix the clipping.</em>
-    </span>
-  </div>
-
-  <div class="result-card" id="r3">
-    <strong style="color:#b91c1c;font-family:var(--font-mono);font-size:11px">// MODULE: CULTURAL HYBRIDITY INDEX</strong><br><br>
-    <strong>Cross-referencing Telegonia against Canadian cultural production frameworks...</strong><br><br>
-    The project demonstrates a <em>hybrid cultural identity</em> — Greek classical mythology refracted through a contemporary digital medium, produced by a Canadian creator. This is precisely the kind of synthesis that scholars like Stuart Hall (1990) and Homi Bhabha (1994) identify as the productive tension of diasporic cultural production.<br><br>
-    Under the <em>Broadcasting Act (1991)</em>, Section 3(1)(d)(ii), the Canadian system shall "reflect the circumstances and aspirations" of Canadians — including aspirations that reach back 3,000 years to the Aegean Sea. Cultural Hybridity Index: <strong>HIGH. No action required.</strong>
-  </div>
-
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-inner">
-      <button class="close-btn" onclick="closeModal()">✕</button>
-      <div id="modalContent"></div>
+    <!-- Result 3 -->
+    <div class="result-card" id="r3">
+      <span class="module-label">// Module: Cultural Hybridity Index</span>
+      <strong>Cross-referencing Telegonia against Canadian cultural production frameworks...</strong><br><br>
+      The project demonstrates a <em>hybrid cultural identity</em> — Greek classical mythology refracted through a contemporary digital medium, produced by a Canadian creator. This is precisely the kind of synthesis that scholars like Stuart Hall (1990) and Homi Bhabha (1994) identify as the productive tension of diasporic cultural production.<br><br>
+      Under the <em>Broadcasting Act (1991)</em>, Section 3(1)(d)(ii), the Canadian system shall "reflect the circumstances and aspirations" of Canadians — including aspirations that reach back 3,000 years to the Aegean Sea. Cultural Hybridity Index: <strong>HIGH. No action required.</strong>
     </div>
   </div>
-</div>
 
-<div id="tab-verdict" class="section">
-  <div class="h2">The Decisive Verdict Machine</div>
-  <p class="muted">You have calibrated your values. You have evaluated your project. The system is ready to render its final, irrevocable, legally non-binding but academically robust judgment.</p>
+  <!-- ══════════════════════════════════════
+       TAB 4 — VERDICT MACHINE
+  ══════════════════════════════════════ -->
+  <div id="tab-verdict" class="section">
+    <div class="h2">The Decisive Verdict Machine</div>
+    <p class="muted">You have calibrated your values. You have evaluated your project. The system is ready to render its final, irrevocable, legally non-binding but academically robust judgment.</p>
 
-  <div class="terminal-box" id="terminal">
-    <span class="term-dim">CAN-VAL-CHECK v3.2 // VERDICT ENGINE</span><br>
-    <span class="term-dim">Ready. Awaiting operator command.</span><br>
-    <span class="term-dim">All diagnostic data loaded. Apology frequency: nominal.</span><br>
-    <span class="term-green">$ _</span>
+    <div class="terminal-box" id="terminal">
+      <span class="term-dim">CAN-VAL-CHECK v3.2 // VERDICT ENGINE</span><br>
+      <span class="term-dim">Ready. Awaiting operator command.</span><br>
+      <span class="term-dim">All diagnostic data loaded. Apology frequency: nominal.</span><br>
+      <span class="term-green">$ _</span>
+    </div>
+
+    <button class="big-verdict-btn" id="verdictBtn" onclick="generateVerdict()">⚖ Generate Decisive Stance on Artistic Responsibility</button>
+
+    <div class="verdict-block" id="verdictBlock">
+      <div class="verdict-title">// Verdict — Classification: DECISIVE / Confidence: HIGH / Apologies: ZERO</div>
+
+      <p><strong>Question:</strong> Do artists have a responsibility to promote Canadian values?</p>
+      <p><strong>Ruling: A decisive YES.</strong> But not as propaganda.</p>
+      <p>The responsibility is not to wave the flag harder. It is to uphold the <em>systemic frameworks</em> — pluralism, open dialogue, multiculturalism — that allow diverse art to exist in the first place. The <em>Canadian Multiculturalism Act (1988)</em> does not demand that artists produce Canadian content. It demands that Canadian institutions preserve the conditions under which all content, from all origins, can thrive. Artists participate in this by building worlds — literal and figurative — where multi-faceted identities coexist, conflict, and collaborate.</p>
+      <p>A level designer who reconstructs a Homeric myth in 3D is not abandoning Canadian values. They are performing them: importing, hybridizing, and amplifying a cultural artifact through a distinctly contemporary and pluralist lens. The <em>Broadcasting Act (1991)</em> frames Canadian cultural production as a "public service," not a nationalist exercise. Public service means serving <em>all</em> publics — including the ones who want to play a game set in ancient Greece.</p>
+      <p><strong>Promotion, therefore, means building worlds where multi-faceted identities coexist.</strong> It means refusing artistic monoculture. It means treating the policy of pluralism not as a compliance checkbox but as an aesthetic philosophy: that the most interesting art emerges from the collision and synthesis of distinct traditions.</p>
+      <p>This system endorses this position without irony. The irony was only in the delivery.</p>
+      <div class="divider"></div>
+      <div class="meta">VERDICT_ID: CAN-2026-ART-0042 // SIGNED: Ministry of Creative Compliance // STATUS: FINAL</div>
+    </div>
   </div>
 
-  <div style="margin-top:1rem;margin-bottom:1rem">
-    <button class="big-verdict-btn" id="verdictBtn" onclick="generateVerdict()">⚖ GENERATE DECISIVE STANCE ON ARTISTIC RESPONSIBILITY</button>
+  <!-- ══════════════════════════════════════
+       TAB 5 — ACADEMIC REFS
+  ══════════════════════════════════════ -->
+  <div id="tab-refs" class="section">
+    <div class="h2">Academic Reference Registry</div>
+    <p class="muted">The Rubric Insurance Policy. All sources cited in this diagnostic portal, formatted in APA 7th Edition for your protection.</p>
+
+    <div class="h3" style="margin-bottom:0.75rem;">Primary Legislative Sources</div>
+    <div class="ref-block">
+      Government of Canada. (1988). <em>Canadian Multiculturalism Act</em> (R.S.C., 1985, c. 24 (4th Supp.)). Department of Justice Canada. <a href="https://laws-lois.justice.gc.ca/eng/acts/c-18.7/" target="_blank">https://laws-lois.justice.gc.ca/eng/acts/c-18.7/</a>
+    </div>
+    <div class="ref-block">
+      Government of Canada. (1991). <em>Broadcasting Act</em> (S.C. 1991, c. 11). Department of Justice Canada. <a href="https://laws-lois.justice.gc.ca/eng/acts/b-9.01/" target="_blank">https://laws-lois.justice.gc.ca/eng/acts/b-9.01/</a>
+    </div>
+
+    <div class="h3" style="margin-bottom:0.75rem;margin-top:1.5rem;">Supporting Academic Sources</div>
+    <div class="ref-block">
+      Bhabha, H. K. (1994). <em>The location of culture.</em> Routledge.
+    </div>
+    <div class="ref-block">
+      Druick, Z. (2007). <em>Projecting Canada: Government policy and documentary film at the National Film Board.</em> McGill-Queen's University Press.
+    </div>
+    <div class="ref-block">
+      Hall, S. (1990). Cultural identity and diaspora. In J. Rutherford (Ed.), <em>Identity: Community, culture, difference</em> (pp. 222–237). Lawrence &amp; Wishart.
+    </div>
+
+    <div class="conclusion">
+      <div class="h3" style="margin-bottom:0.75rem;">Concluding Theoretical Statement</div>
+      <p>
+        The relationship between art, culture, and policy in Canada operates as a bidirectional feedback loop. Legislative frameworks like the <em>Multiculturalism Act</em> and the <em>Broadcasting Act</em> do not simply constrain artistic production — they actively shape the conditions of possibility for it, establishing pluralism and cultural hybridity as foundational national values. In turn, artists shape public consciousness by making those abstract policy commitments legible, emotional, and experiential.
+      </p>
+      <p>
+        Digital art and game design occupy a particularly powerful position within this dynamic. As interactive media, games invite players to <em>inhabit</em> cultural perspectives — not merely observe them. A level designed to evoke the landscape of Greek antiquity, built by a Canadian creator, and played by a globally diverse audience, enacts the multicultural mandate more viscerally than any policy document ever could. The art does not promote Canadian values by being recognizably Canadian. It promotes them by being genuinely plural.
+      </p>
+      <div class="doc-meta">DOCUMENT_STATUS: ACADEMICALLY RIGOROUS // TONE: DEADPAN // IRONY_LEVEL: CONTROLLED</div>
+    </div>
   </div>
 
-  <div class="verdict-block" id="verdictBlock">
-    <div class="verdict-title">// VERDICT — CLASSIFICATION: DECISIVE / CONFIDENCE: HIGH / APOLOGIES: ZERO</div>
+</div><!-- end .app-wrapper -->
 
-    <p style="margin-bottom:0.75rem"><strong>Question:</strong> Do artists have a responsibility to promote Canadian values?</p>
-
-    <p style="margin-bottom:0.75rem"><strong>Ruling: A decisive YES.</strong> But not as propaganda.</p>
-
-    <p style="margin-bottom:0.75rem">The responsibility is not to wave the flag harder. It is to uphold the <em>systemic frameworks</em> — pluralism, open dialogue, multiculturalism — that allow diverse art to exist in the first place. The <em>Canadian Multiculturalism Act (1988)</em> does not demand that artists produce Canadian content. It demands that Canadian institutions preserve the conditions under which all content, from all origins, can thrive. Artists participate in this by building worlds — literal and figurative — where multi-faceted identities coexist, conflict, and collaborate.</p>
-
-    <p style="margin-bottom:0.75rem">A level designer who reconstructs a Homeric myth in 3D is not abandoning Canadian values. They are performing them: importing, hybridizing, and amplifying a cultural artifact through a distinctly contemporary and pluralist lens. The <em>Broadcasting Act (1991)</em> frames Canadian cultural production as a "public service," not a nationalist exercise. Public service means serving <em>all</em> publics — including the ones who want to play a game set in ancient Greece.</p>
-
-    <p style="margin-bottom:0.75rem"><strong>Promotion, therefore, means building worlds where multi-faceted identities coexist.</strong> It means refusing artistic monoculture. It means treating the policy of pluralism not as a compliance checkbox but as an aesthetic philosophy: that the most interesting art emerges from the collision and synthesis of distinct traditions.</p>
-
-    <p>This system endorses this position without irony. The irony was only in the delivery.</p>
-
-    <div class="divider"></div>
-    <div style="font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)">VERDICT_ID: CAN-2026-ART-0042 // SIGNED: Ministry of Creative Compliance // STATUS: FINAL</div>
-  </div>
-</div>
-
-<div id="tab-refs" class="section">
-  <div class="h2">Academic Reference Registry</div>
-  <p class="muted">The Rubric Insurance Policy. All sources cited in this diagnostic portal, formatted in APA 7th Edition for your protection.</p>
-
-  <div class="h3" style="margin-bottom:0.75rem">Primary Legislative Sources</div>
-  <div class="ref-block">Government of Canada. (1988). <em>Canadian Multiculturalism Act</em> (R.S.C., 1985, c. 24 (4th Supp.)). Department of Justice Canada. https://laws-lois.justice.gc.ca/eng/acts/c-18.7/</div>
-  <div class="ref-block">Government of Canada. (1991). <em>Broadcasting Act</em> (S.C. 1991, c. 11). Department of Justice Canada. https://laws-lois.justice.gc.ca/eng/acts/b-9.01/</div>
-
-  <div class="h3" style="margin-bottom:0.75rem;margin-top:1rem">Supporting Academic Sources</div>
-  <div class="ref-block">Bhabha, H. K. (1994). <em>The location of culture.</em> Routledge.</div>
-  <div class="ref-block">Druick, Z. (2007). <em>Projecting Canada: Government policy and documentary film at the National Film Board.</em> McGill-Queen's University Press.</div>
-  <div class="ref-block">Hall, S. (1990). Cultural identity and diaspora. In J. Rutherford (Ed.), <em>Identity: Community, culture, difference</em> (pp. 222–237). Lawrence & Wishart.</div>
-
-  <div class="conclusion">
-    <div class="h3" style="margin-bottom:0.75rem">Concluding Theoretical Statement</div>
-    <p style="font-size:13px;line-height:1.8;color:var(--color-text-primary)">
-      The relationship between art, culture, and policy in Canada operates as a bidirectional feedback loop. Legislative frameworks like the <em>Multiculturalism Act</em> and the <em>Broadcasting Act</em> do not simply constrain artistic production — they actively shape the conditions of possibility for it, establishing pluralism and cultural hybridity as foundational national values. In turn, artists shape public consciousness by making those abstract policy commitments legible, emotional, and experiential.
-    </p>
-    <br>
-    <p style="font-size:13px;line-height:1.8;color:var(--color-text-primary)">
-      Digital art and game design occupy a particularly powerful position within this dynamic. As interactive media, games invite players to <em>inhabit</em> cultural perspectives — not merely observe them. A level designed to evoke the landscape of Greek antiquity, built by a Canadian creator, and played by a globally diverse audience, enacts the multicultural mandate more viscerally than any policy document ever could. The art does not promote Canadian values by being recognizably Canadian. It promotes them by being genuinely plural.
-    </p>
-    <div class="divider"></div>
-    <div style="font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)">DOCUMENT_STATUS: ACADEMICALLY RIGOROUS // TONE: DEADPAN // IRONY_LEVEL: CONTROLLED</div>
-  </div>
-</div>
-
-</div>
-
+<!-- ══════════════════════════════════════
+     JAVASCRIPT — FULLY PRESERVED
+══════════════════════════════════════ -->
 <script>
-function showTab(id){
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  var tabs=['home','slider','eval','verdict','refs'];
-  var idx=tabs.indexOf(id);
+/* ── TAB SWITCHING ── */
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    b.classList.remove('active');
+  });
+  document.getElementById('tab-' + id).classList.add('active');
+  var tabs = ['home', 'slider', 'eval', 'verdict', 'refs'];
+  var idx = tabs.indexOf(id);
   document.querySelectorAll('.tab-btn')[idx].classList.add('active');
 }
 
-function toggleTip(id){
-  var el=document.getElementById(id);
+/* ── TOOLTIP TOGGLE ── */
+function toggleTip(id) {
+  var el = document.getElementById(id);
   el.classList.toggle('open');
 }
 
-var msgs={
-  s1:{
-    low:"ERROR: System detecting distinct lack of mosaic. The Multiculturalism Act (1988) is visibly disappointed. Please increase funding to local arts councils immediately and add at least one more cultural perspective to your level design.",
-    mid:"WARNING: Multiculturalism compliance is nominal but uninspired. The system detects effort. The system does not detect enthusiasm. Consider adding a second language to your UI.",
-    high:"CRITICAL COMPLIANCE: The Canadian Multiculturalism Act is satisfied. Your 3D assets are now legally welcoming. All identities feel represented. Even the NPCs have diverse backstories. The mosaic is complete. The minister is pleased."
+/* ── SLIDER MESSAGE MAP ── */
+var msgs = {
+  s1: {
+    low:  "ERROR: System detecting distinct lack of mosaic. The Multiculturalism Act (1988) is visibly disappointed. Please increase funding to local arts councils immediately and add at least one more cultural perspective to your level design.",
+    mid:  "WARNING: Multiculturalism compliance is nominal but uninspired. The system detects effort. The system does not detect enthusiasm. Consider adding a second language to your UI.",
+    high: "CRITICAL COMPLIANCE: The Canadian Multiculturalism Act is satisfied. Your 3D assets are now legally welcoming. All identities feel represented. Even the NPCs have diverse backstories. The mosaic is complete. The minister is pleased."
   },
-  s2:{
-    low:"ALERT: Broadcasting Act synergy at critically low levels. Your creative output is exhibiting concerning signs of cultural monolingualism. Section 3(1)(d)(iii) of the Broadcasting Act requires duality. You have achieved singularity. Not the good kind.",
-    mid:"STATUS: Broadcasting Act compliance is adequate. The system acknowledges your duality. The system is not moved by your duality. Try harder. French is an option.",
-    high:"MAXIMUM STRATEGIC INCLUSIVITY ACHIEVED. The Broadcasting Act (1991) has detected your sincerity and has chosen to believe it. Your work now reflects 'the circumstances and aspirations' of all Canadians, including the ones who don't play games but appreciate that games exist."
+  s2: {
+    low:  "ALERT: Broadcasting Act synergy at critically low levels. Your creative output is exhibiting concerning signs of cultural monolingualism. Section 3(1)(d)(iii) of the Broadcasting Act requires duality. You have achieved singularity. Not the good kind.",
+    mid:  "STATUS: Broadcasting Act compliance is adequate. The system acknowledges your duality. The system is not moved by your duality. Try harder. French is an option.",
+    high: "MAXIMUM STRATEGIC INCLUSIVITY ACHIEVED. The Broadcasting Act (1991) has detected your sincerity and has chosen to believe it. Your work now reflects 'the circumstances and aspirations' of all Canadians, including the ones who don't play games but appreciate that games exist."
   },
-  s3:{
-    low:"CRITICAL: Apology frequency is dangerously low. This is culturally aggressive behavior. You have asserted an opinion without immediately softening it. The system is unsettled. Please recalibrate your discourse modulation settings.",
-    mid:"NOMINAL POLITENESS DETECTED. Apology frequency is within acceptable range. You are disagreeing with appropriate hesitation. You are asserting yourself with appropriate regret. This is the Canadian way. Well done. Sorry for saying well done.",
-    high:"SOVEREIGN POLITENESS MAXIMUM ACHIEVED. You have apologized for apologizing. You have pre-emptively apologized for future apologies. You have achieved the platonic ideal of Canadian civic discourse. The Governor General has been notified."
+  s3: {
+    low:  "CRITICAL: Apology frequency is dangerously low. This is culturally aggressive behavior. You have asserted an opinion without immediately softening it. The system is unsettled. Please recalibrate your discourse modulation settings.",
+    mid:  "NOMINAL POLITENESS DETECTED. Apology frequency is within acceptable range. You are disagreeing with appropriate hesitation. You are asserting yourself with appropriate regret. This is the Canadian way. Well done. Sorry for saying well done.",
+    high: "SOVEREIGN POLITENESS MAXIMUM ACHIEVED. You have apologized for apologizing. You have pre-emptively apologized for future apologies. You have achieved the platonic ideal of Canadian civic discourse. The Governor General has been notified."
   }
 };
 
-function updateSliders(){
-  var v1=parseInt(document.getElementById('s1').value);
-  var v2=parseInt(document.getElementById('s2').value);
-  var v3=parseInt(document.getElementById('s3').value);
-  document.getElementById('s1val').textContent=v1;
-  document.getElementById('s2val').textContent=v2;
-  document.getElementById('s3val').textContent=v3;
-  var avg=Math.round((v1+v2+v3)/3);
-  document.getElementById('overallScore').textContent=avg+'%';
-  document.getElementById('compFill').style.width=avg+'%';
-  document.getElementById('compPct').textContent=avg+'%';
-  var apology=v3<30?'AGGRESSIVE':v3<70?'NOMINAL':'SOVEREIGN';
-  document.getElementById('apologyScore').textContent=apology;
-  var lines=[];
-  var t1=v1<30?msgs.s1.low:v1<70?msgs.s1.mid:msgs.s1.high;
-  var t2=v2<30?msgs.s2.low:v2<70?msgs.s2.mid:msgs.s2.high;
-  var t3=v3<30?msgs.s3.low:v3<70?msgs.s3.mid:msgs.s3.high;
-  var dominant=v1>=v2&&v1>=v3?t1:v2>=v1&&v2>=v3?t2:t3;
-  document.getElementById('statusText').textContent=dominant;
+/* ── SLIDER UPDATE ── */
+function updateSliders() {
+  var v1 = parseInt(document.getElementById('s1').value);
+  var v2 = parseInt(document.getElementById('s2').value);
+  var v3 = parseInt(document.getElementById('s3').value);
+
+  document.getElementById('s1val').textContent = v1;
+  document.getElementById('s2val').textContent = v2;
+  document.getElementById('s3val').textContent = v3;
+
+  var avg = Math.round((v1 + v2 + v3) / 3);
+  document.getElementById('overallScore').textContent = avg + '%';
+  document.getElementById('compFill').style.width = avg + '%';
+  document.getElementById('compPct').textContent = avg + '%';
+
+  var apology = v3 < 30 ? 'AGGRESSIVE' : v3 < 70 ? 'NOMINAL' : 'SOVEREIGN';
+  document.getElementById('apologyScore').textContent = apology;
+
+  var t1 = v1 < 30 ? msgs.s1.low : v1 < 70 ? msgs.s1.mid : msgs.s1.high;
+  var t2 = v2 < 30 ? msgs.s2.low : v2 < 70 ? msgs.s2.mid : msgs.s2.high;
+  var t3 = v3 < 30 ? msgs.s3.low : v3 < 70 ? msgs.s3.mid : msgs.s3.high;
+
+  var dominant = (v1 >= v2 && v1 >= v3) ? t1 : (v2 >= v1 && v2 >= v3) ? t2 : t3;
+  document.getElementById('statusText').textContent = dominant;
 }
 
-function showResult(id){
-  document.querySelectorAll('.result-card').forEach(r=>r.classList.remove('open'));
-  if(id==='r1')document.getElementById('r1').classList.add('open');
-  if(id==='r3')document.getElementById('r3').classList.add('open');
+/* ── PROJECT RESULT DISPLAY ── */
+function showResult(id) {
+  document.querySelectorAll('.result-card').forEach(function(r) {
+    r.classList.remove('open');
+  });
+  if (id === 'r1') document.getElementById('r1').classList.add('open');
+  if (id === 'r3') document.getElementById('r3').classList.add('open');
 }
 
-function runPhysics(){
-  document.querySelectorAll('.result-card').forEach(r=>r.classList.remove('open'));
-  var r=document.getElementById('r2');
+/* ── PHYSICS ENGINE ANIMATION ── */
+function runPhysics() {
+  document.querySelectorAll('.result-card').forEach(function(r) {
+    r.classList.remove('open');
+  });
+  var r = document.getElementById('r2');
   r.classList.add('open');
-  document.getElementById('physicsResult').style.display='none';
-  document.getElementById('physicsStatus').textContent='Initializing Unreal Engine asset validator...';
-  var bar=document.getElementById('physicsBar');
-  bar.style.width='0%';
-  var w=0;
-  var msgs2=['Validating collision meshes...','Checking UV maps for cultural sensitivity...','Cross-referencing polygon count with Broadcasting Act...','Detecting artistic intent in vertex data...','ANOMALY DETECTED — pausing for bureaucratic review...'];
-  var mIdx=0;
-  var interval=setInterval(function(){
-    w+=Math.random()*3+1;
-    if(w>85&&mIdx<msgs2.length){
-      document.getElementById('physicsStatus').textContent=msgs2[Math.min(mIdx,msgs2.length-1)];
+  document.getElementById('physicsResult').style.display = 'none';
+  document.getElementById('physicsStatus').textContent = 'Initializing Unreal Engine asset validator...';
+  var bar = document.getElementById('physicsBar');
+  bar.style.width = '0%';
+
+  var progressMsgs = [
+    'Validating collision meshes...',
+    'Checking UV maps for cultural sensitivity...',
+    'Cross-referencing polygon count with Broadcasting Act...',
+    'Detecting artistic intent in vertex data...',
+    'ANOMALY DETECTED — pausing for bureaucratic review...'
+  ];
+  var mIdx = 0;
+  var w = 0;
+
+  var interval = setInterval(function() {
+    w += Math.random() * 3 + 1;
+    if (w > 85 && mIdx < progressMsgs.length) {
+      document.getElementById('physicsStatus').textContent = progressMsgs[Math.min(mIdx, progressMsgs.length - 1)];
       mIdx++;
     }
-    if(w>=100){
-      w=100;
+    if (w >= 100) {
+      w = 100;
       clearInterval(interval);
-      bar.style.background='#b91c1c';
-      document.getElementById('physicsStatus').textContent='TEST COMPLETE — SEE RESULTS BELOW';
-      document.getElementById('physicsResult').style.display='block';
+      bar.style.background = '#dc2626';
+      document.getElementById('physicsStatus').textContent = 'TEST COMPLETE — SEE RESULTS BELOW';
+      document.getElementById('physicsResult').style.display = 'block';
     }
-    bar.style.width=Math.min(Math.round(w),100)+'%';
-  },80);
+    bar.style.width = Math.min(Math.round(w), 100) + '%';
+  }, 80);
 }
 
-function closeModal(){document.getElementById('modalOverlay').classList.remove('open')}
-
-var verdictLines=[
+/* ── VERDICT TERMINAL ANIMATION ── */
+var verdictLines = [
   'Loading legislative frameworks...',
   'Cross-referencing Multiculturalism Act (1988)...',
   'Cross-referencing Broadcasting Act (1991)...',
@@ -397,29 +949,32 @@ var verdictLines=[
   'Suppressing irony for final output...',
   'VERDICT READY.'
 ];
-var verdictRunning=false;
+var verdictRunning = false;
 
-function generateVerdict(){
-  if(verdictRunning)return;
-  verdictRunning=true;
+function generateVerdict() {
+  if (verdictRunning) return;
+  verdictRunning = true;
   document.getElementById('verdictBlock').classList.remove('open');
-  var term=document.getElementById('terminal');
-  term.innerHTML='<span class="term-dim">CAN-VAL-CHECK v3.2 // VERDICT ENGINE</span><br><span class="term-green">$ GENERATE_DECISIVE_STANCE --operator=AbrarMushtaq --project=Telegonia</span><br>';
-  var i=0;
-  function addLine(){
-    if(i<verdictLines.length){
-      var cls=i===verdictLines.length-1?'term-green':i>5?'term-yellow':'term-dim';
-      term.innerHTML+='<span class="'+cls+'">'+verdictLines[i]+'</span><br>';
+  var term = document.getElementById('terminal');
+  term.innerHTML = '<span class="term-dim">CAN-VAL-CHECK v3.2 // VERDICT ENGINE</span><br><span class="term-green">$ GENERATE_DECISIVE_STANCE --operator=AbrarMushtaq --project=Telegonia</span><br>';
+
+  var i = 0;
+  function addLine() {
+    if (i < verdictLines.length) {
+      var cls = (i === verdictLines.length - 1) ? 'term-green' : (i > 5) ? 'term-yellow' : 'term-dim';
+      term.innerHTML += '<span class="' + cls + '">' + verdictLines[i] + '</span><br>';
       i++;
-      setTimeout(addLine,350);
+      setTimeout(addLine, 350);
     } else {
-      term.innerHTML+='<span class="term-green">$ _</span>';
-      setTimeout(function(){
+      term.innerHTML += '<span class="term-green">$ _</span>';
+      setTimeout(function() {
         document.getElementById('verdictBlock').classList.add('open');
-        verdictRunning=false;
-      },400);
+        verdictRunning = false;
+      }, 400);
     }
   }
-  setTimeout(addLine,200);
+  setTimeout(addLine, 200);
 }
 </script>
+</body>
+</html>
